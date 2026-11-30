@@ -171,10 +171,15 @@ class Session extends ChangeNotifier {
     return true;
   }
 
-  void logout() {
-    loggedIn = false;
-    role = '';
-    _persist();
-    notifyListeners();
-  }
+ Future<void> logout() async {
+  await Api.logout();
+
+  loggedIn = false;
+  role = '';
+  email = '';
+  name = '';
+
+  _persist();
+  notifyListeners();
+}
 }

@@ -39,21 +39,46 @@ class AppShell extends StatelessWidget {
         body: LayoutBuilder(
           builder: (context, box) {
             final size = MediaQuery.sizeOf(context);
-            final w = box.maxWidth.isFinite && box.maxWidth > 0 ? box.maxWidth : size.width;
-            final h = box.maxHeight.isFinite && box.maxHeight > 0 ? box.maxHeight : size.height;
+            final w = box.maxWidth.isFinite && box.maxWidth > 0
+                ? box.maxWidth
+                : size.width;
+            final h = box.maxHeight.isFinite && box.maxHeight > 0
+                ? box.maxHeight
+                : size.height;
             return SizedBox(
               width: w,
               height: h,
               child: Stack(
                 children: [
-                  Positioned(left: 0, top: 0, bottom: 0, width: side, child: ListenableBuilder(listenable: session, builder: (_, _) => SideMenu(session: session))),
-                  Positioned(left: side, top: 0, right: 0, height: top, child: ListenableBuilder(listenable: session, builder: (_, _) => TopBar(title: title, session: session))),
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: side,
+                    child: ListenableBuilder(
+                      listenable: session,
+                      builder: (_, _) => SideMenu(session: session),
+                    ),
+                  ),
+                  Positioned(
+                    left: side,
+                    top: 0,
+                    right: 0,
+                    height: top,
+                    child: ListenableBuilder(
+                      listenable: session,
+                      builder: (_, _) => TopBar(title: title, session: session),
+                    ),
+                  ),
                   Positioned(
                     left: side,
                     top: top,
                     right: 0,
                     bottom: 0,
-                    child: ColoredBox(color: Pal.bg, child: SelectionArea(child: child)),
+                    child: ColoredBox(
+                      color: Pal.bg,
+                      child: SelectionArea(child: child),
+                    ),
                   ),
                 ],
               ),
@@ -70,14 +95,21 @@ class AppShell extends StatelessWidget {
         backgroundColor: Pal.sidebar,
         child: ListenableBuilder(
           listenable: session,
-          builder: (_, _) => SideMenu(session: session, onPick: () => Navigator.of(context).maybePop()),
+          builder: (_, _) => SideMenu(
+            session: session,
+            onPick: () => Navigator.of(context).maybePop(),
+          ),
         ),
       ),
       body: LayoutBuilder(
         builder: (context, box) {
           final size = MediaQuery.sizeOf(context);
-          final w = box.maxWidth.isFinite && box.maxWidth > 0 ? box.maxWidth : size.width;
-          final h = box.maxHeight.isFinite && box.maxHeight > 0 ? box.maxHeight : size.height;
+          final w = box.maxWidth.isFinite && box.maxWidth > 0
+              ? box.maxWidth
+              : size.width;
+          final h = box.maxHeight.isFinite && box.maxHeight > 0
+              ? box.maxHeight
+              : size.height;
           return SizedBox(
             width: w,
             height: h,
@@ -91,7 +123,7 @@ class AppShell extends StatelessWidget {
                   child: Builder(
                     builder: (ctx) => ListenableBuilder(
                       listenable: session,
-                      builder: (_, _) =>                       TopBar(
+                      builder: (_, _) => TopBar(
                         title: title,
                         session: session,
                         onMenu: () => Scaffold.of(ctx).openDrawer(),
@@ -104,7 +136,10 @@ class AppShell extends StatelessWidget {
                   top: top,
                   right: 0,
                   bottom: 0,
-                  child: ColoredBox(color: Pal.bg, child: SelectionArea(child: child)),
+                  child: ColoredBox(
+                    color: Pal.bg,
+                    child: SelectionArea(child: child),
+                  ),
                 ),
               ],
             ),
@@ -122,7 +157,8 @@ class AppShell extends StatelessWidget {
     if (path.startsWith('/products')) return 'สินค้า';
     if (path.startsWith('/inventory')) return 'คลังสินค้า';
     if (path.startsWith('/stock-transfer')) return '';
-    if (path.startsWith('/connections') || path.startsWith('/integration')) return '';
+    if (path.startsWith('/connections') || path.startsWith('/integration'))
+      return '';
     if (path.startsWith('/sync-log/')) return 'Error Detail';
     if (path.startsWith('/sync-log')) return 'Sync Error Log';
     if (path.startsWith('/settings')) return 'ตั้งค่า';
@@ -138,7 +174,9 @@ class SideMenu extends StatelessWidget {
 
   bool _on(String loc, String path) {
     if (path == '/') return loc == '/';
-    return loc == path || loc.startsWith('$path/') || (path == '/connections' && loc.startsWith('/integration'));
+    return loc == path ||
+        loc.startsWith('$path/') ||
+        (path == '/connections' && loc.startsWith('/integration'));
   }
 
   void _go(BuildContext context, String to) {
@@ -159,13 +197,19 @@ class SideMenu extends StatelessWidget {
         children: [
           const Padding(
             padding: EdgeInsets.fromLTRB(20, 22, 16, 8),
-            child: Align(alignment: Alignment.centerLeft, child: LogoMark(size: 34, light: true)),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: LogoMark(size: 34, light: true),
+            ),
           ),
           const Padding(
             padding: EdgeInsets.fromLTRB(20, 0, 20, 18),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text('Marketplace Integration', style: TextStyle(color: Colors.white54, fontSize: 11)),
+              child: Text(
+                'Marketplace Integration',
+                style: TextStyle(color: Colors.white54, fontSize: 11),
+              ),
             ),
           ),
           Expanded(
@@ -174,30 +218,51 @@ class SideMenu extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                for (final m in _menus)
-                  if (!_hiddenMenus.contains(m.$1) && (!session.isUserRole || !_adminMenus.contains(m.$1)))
-                    _tile(
-                      icon: m.$3,
-                      label: m.$2,
-                      selected: _on(loc, m.$1),
-                      onTap: () => _go(context, m.$1),
+                  for (final m in _menus)
+                    if (!_hiddenMenus.contains(m.$1) &&
+                        (!session.isUserRole || !_adminMenus.contains(m.$1)))
+                      _tile(
+                        icon: m.$3,
+                        label: m.$2,
+                        selected: _on(loc, m.$1),
+                        onTap: () => _go(context, m.$1),
+                      ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 8,
+                      horizontal: 8,
                     ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                  child: Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
-                ),
-                _tile(
-                  icon: Icons.logout_rounded,
-                  label: 'ออกจากระบบ',
-                  selected: false,
-                  danger: true,
-                  onTap: () {
-                    onPick?.call();
-                    session.logout();
-                  },
-                ),
-              ],
-            ),
+                    child: Divider(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      height: 1,
+                    ),
+                  ),
+                  _tile(
+                    icon: Icons.logout_rounded,
+                    label: 'ออกจากระบบ',
+                    selected: false,
+                    danger: true,
+                    onTap: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+
+                      try {
+                        await session.logout();
+                        if (context.mounted) {
+                          onPick?.call();
+                        }
+                      } catch (e) {
+                        if (messenger.mounted) {
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text('ออกจากระบบไม่สำเร็จ กรุณาลองใหม่'),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -213,9 +278,19 @@ class SideMenu extends StatelessWidget {
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Demo / Test Data', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                  Text(
+                    'Demo / Test Data',
+                    style: TextStyle(color: Colors.white70, fontSize: 11),
+                  ),
                   SizedBox(height: 4),
-                  Text('ERP/SAP Sandbox', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600)),
+                  Text(
+                    'ERP/SAP Sandbox',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -234,7 +309,9 @@ class SideMenu extends StatelessWidget {
     bool indent = false,
     Widget? trailing,
   }) {
-    final c = danger ? const Color(0xFFFCA5A5) : (selected ? Colors.white : Colors.white70);
+    final c = danger
+        ? const Color(0xFFFCA5A5)
+        : (selected ? Colors.white : Colors.white70);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Material(
@@ -252,13 +329,23 @@ class SideMenu extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(indent ? 28 : 12, 0, 12, 0),
             child: Row(
               children: [
-                Icon(icon, color: danger ? c : (selected ? Colors.white : Colors.white60), size: 20),
+                Icon(
+                  icon,
+                  color: danger
+                      ? c
+                      : (selected ? Colors.white : Colors.white60),
+                  size: 20,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     label,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: c, fontWeight: selected ? FontWeight.w600 : FontWeight.w500, fontSize: 14),
+                    style: TextStyle(
+                      color: c,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
                 if (trailing != null) trailing,
@@ -272,7 +359,12 @@ class SideMenu extends StatelessWidget {
 }
 
 class TopBar extends StatelessWidget {
-  const TopBar({super.key, required this.title, required this.session, this.onMenu});
+  const TopBar({
+    super.key,
+    required this.title,
+    required this.session,
+    this.onMenu,
+  });
 
   final String title;
   final Session session;
@@ -291,8 +383,12 @@ class TopBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          if (onMenu != null) IconButton(onPressed: onMenu, icon: const Icon(Icons.menu_rounded)),
-          Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+          if (onMenu != null)
+            IconButton(onPressed: onMenu, icon: const Icon(Icons.menu_rounded)),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+          ),
           const SizedBox(width: 12),
           const Expanded(child: SizedBox.shrink()),
           IconButton(
@@ -302,7 +398,12 @@ class TopBar extends StatelessWidget {
                 builder: (ctx) => AlertDialog(
                   title: const Text('การแจ้งเตือน'),
                   content: const Text('ไม่มีข้อความใหม่'),
-                  actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('ปิด'))],
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text('ปิด'),
+                    ),
+                  ],
                 ),
               );
             },
@@ -310,8 +411,20 @@ class TopBar extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           PopupMenuButton<String>(
-            onSelected: (v) {
-              if (v == 'out') session.logout();
+            onSelected: (v) async {
+              if (v == 'out') {
+                try {
+                  await session.logout();
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('ออกจากระบบไม่สำเร็จ กรุณาลองใหม่'),
+                      ),
+                    );
+                  }
+                }
+              }
             },
             itemBuilder: (_) => [
               PopupMenuItem(
@@ -319,8 +432,17 @@ class TopBar extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(session.name, style: const TextStyle(fontWeight: FontWeight.w700, color: Pal.text)),
-                    Text(session.email, style: const TextStyle(fontSize: 12, color: Pal.muted)),
+                    Text(
+                      session.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Pal.text,
+                      ),
+                    ),
+                    Text(
+                      session.email,
+                      style: const TextStyle(fontSize: 12, color: Pal.muted),
+                    ),
                   ],
                 ),
               ),
@@ -332,15 +454,30 @@ class TopBar extends StatelessWidget {
                 CircleAvatar(
                   radius: 16,
                   backgroundColor: Pal.primarySoft,
-                  child: Text(initial, style: const TextStyle(color: Pal.primary, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    initial,
+                    style: const TextStyle(
+                      color: Pal.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(session.name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                    Text(session.role.isEmpty ? '' : session.role, style: const TextStyle(fontSize: 11, color: Pal.muted)),
+                    Text(
+                      session.name,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
+                    Text(
+                      session.role.isEmpty ? '' : session.role,
+                      style: const TextStyle(fontSize: 11, color: Pal.muted),
+                    ),
                   ],
                 ),
                 const Icon(Icons.keyboard_arrow_down_rounded, color: Pal.muted),

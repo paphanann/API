@@ -104,7 +104,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       numberFormat: _numberFormat,
       erp: _erp,
       environment: _env,
-      endpoint: _host.text.trim().isEmpty ? _endpoint.text.trim() : '${_host.text.trim()}:${_port.text.trim().isEmpty ? '14333' : _port.text.trim()}',
+      endpoint: _host.text.trim().isEmpty
+          ? _endpoint.text.trim()
+          : '${_host.text.trim()}:${_port.text.trim().isEmpty ? '14333' : _port.text.trim()}',
       host: _host.text.trim(),
       port: _port.text.trim(),
       database: _database.text.trim(),
@@ -165,7 +167,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _okNoti = s.notifySuccess;
       _erpChecked = s.erpLastChecked;
       _logo = s.logo;
-      if (s.database.trim().isNotEmpty && (s.host.trim().isNotEmpty || s.endpoint.trim().isNotEmpty)) {
+      if (s.database.trim().isNotEmpty &&
+          (s.host.trim().isNotEmpty || s.endpoint.trim().isNotEmpty)) {
         _erpStep = 3;
       }
     } catch (e) {
@@ -187,7 +190,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await Api.saveSettings(_draft(), password: _password.text);
       if (!mounted) return true;
       if (!quiet) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('บันทึกการตั้งค่าแล้ว')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('บันทึกการตั้งค่าแล้ว')));
       }
       if (mounted) setState(() => _saving = false);
       return true;
@@ -225,9 +230,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _testErp({bool stay = false}) async {
-    if (_host.text.trim().isEmpty || _username.text.trim().isEmpty || _password.text.isEmpty) {
+    if (_host.text.trim().isEmpty ||
+        _username.text.trim().isEmpty ||
+        _password.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('กรอก Server, ชื่อผู้ใช้ และรหัสผ่าน'), backgroundColor: Pal.err),
+        const SnackBar(
+          content: Text('กรอก Server, ชื่อผู้ใช้ และรหัสผ่าน'),
+          backgroundColor: Pal.err,
+        ),
       );
       return;
     }
@@ -248,7 +258,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (stay) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('การเชื่อมต่อปกติ'), backgroundColor: Pal.ok),
+            const SnackBar(
+              content: Text('การเชื่อมต่อปกติ'),
+              backgroundColor: Pal.ok,
+            ),
           );
         }
       } else {
@@ -257,7 +270,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e is ApiException ? e.message : e.toString()), backgroundColor: Pal.err),
+        SnackBar(
+          content: Text(e is ApiException ? e.message : e.toString()),
+          backgroundColor: Pal.err,
+        ),
       );
     }
     if (mounted) setState(() => _testing = false);
@@ -277,14 +293,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (_) {}
   }
 
-  List<String> get _roleOptions {
-    const base = ['Admin', 'User', 'Manager'];
-    final extra = [
-      for (final u in _users)
-        if (u.role.isNotEmpty && u.role != '-') u.role,
-    ];
-    return [...{...base, ...extra}];
-  }
+ List<String> get _roleOptions {
+  return ['Admin', 'User'];
+}
 
   Future<void> _reloadUsers() async {
     try {
@@ -294,19 +305,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e is ApiException ? e.message : e.toString()), backgroundColor: Pal.err),
+        SnackBar(
+          content: Text(e is ApiException ? e.message : e.toString()),
+          backgroundColor: Pal.err,
+        ),
       );
     }
   }
 
-  Future<void> _openUserForm([StaffUser? user]) async {
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => _UserFormDialog(user: user, roles: _roleOptions),
-    );
+Future<void> _openUserForm([StaffUser? user]) async {
+  final saved = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => _UserFormDialog(
+      user: user,
+      roles: _roleOptions,
+    ),
+  );
     if (saved == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(user == null ? 'เพิ่มผู้ใช้งานแล้ว' : 'บันทึกผู้ใช้งานแล้ว')),
+        SnackBar(
+          content: Text(
+            user == null ? 'เพิ่มผู้ใช้งานแล้ว' : 'บันทึกผู้ใช้งานแล้ว',
+          ),
+        ),
       );
       await _reloadUsers();
     }
@@ -319,10 +340,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: const Text('ลบผู้ใช้งาน'),
         content: Text('ต้องการลบ ${user.name} หรือไม่'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('ยกเลิก')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('ยกเลิก'),
+          ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Pal.err, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Pal.err,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('ลบ'),
           ),
         ],
@@ -332,12 +359,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     try {
       await Api.deleteUser(user);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ลบผู้ใช้งานแล้ว')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('ลบผู้ใช้งานแล้ว')));
       await _reloadUsers();
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e is ApiException ? e.message : e.toString()), backgroundColor: Pal.err),
+        SnackBar(
+          content: Text(e is ApiException ? e.message : e.toString()),
+          backgroundColor: Pal.err,
+        ),
       );
     }
   }
@@ -349,7 +381,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (_loading) const Padding(padding: EdgeInsets.only(bottom: 16), child: LinearProgressIndicator(minHeight: 3)),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 16),
+              child: LinearProgressIndicator(minHeight: 3),
+            ),
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 16),
@@ -413,7 +449,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 4),
               Text(sub, style: const TextStyle(color: Pal.muted, fontSize: 13)),
             ],
@@ -422,7 +464,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Container(
           width: 42,
           height: 42,
-          decoration: BoxDecoration(color: Pal.primarySoft, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(
+            color: Pal.primarySoft,
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Icon(icon, color: Pal.primary),
         ),
       ],
@@ -434,9 +479,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('การเชื่อมต่อ SAP', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+        const Text(
+          'การเชื่อมต่อ SAP',
+          style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+        ),
         const SizedBox(height: 4),
-        const Text('เชื่อมต่อฐานข้อมูล SAP Business One เพื่อใช้งานข้อมูลในระบบ', style: TextStyle(color: Pal.muted, fontSize: 14)),
+        const Text(
+          'เชื่อมต่อฐานข้อมูล SAP Business One เพื่อใช้งานข้อมูลในระบบ',
+          style: TextStyle(color: Pal.muted, fontSize: 14),
+        ),
         const SizedBox(height: 24),
         _erpStepper(),
         const SizedBox(height: 20),
@@ -446,7 +497,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _erpStepper() {
-    Widget step(int n, String title, String sub, {required bool done, required bool on}) {
+    Widget step(
+      int n,
+      String title,
+      String sub, {
+      required bool done,
+      required bool on,
+    }) {
       return Expanded(
         child: Row(
           children: [
@@ -457,19 +514,41 @@ class _SettingsScreenState extends State<SettingsScreen> {
               decoration: BoxDecoration(
                 color: done || on ? Pal.primary : Colors.white,
                 shape: BoxShape.circle,
-                border: Border.all(color: done || on ? Pal.primary : Pal.line, width: 2),
+                border: Border.all(
+                  color: done || on ? Pal.primary : Pal.line,
+                  width: 2,
+                ),
               ),
               child: done
-                  ? const Icon(Icons.check_rounded, color: Colors.white, size: 20)
-                  : Text('$n', style: TextStyle(color: on ? Colors.white : Pal.muted, fontWeight: FontWeight.w800)),
+                  ? const Icon(
+                      Icons.check_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    )
+                  : Text(
+                      '$n',
+                      style: TextStyle(
+                        color: on ? Colors.white : Pal.muted,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(fontWeight: FontWeight.w800, color: done || on ? Pal.text : Pal.muted)),
-                  Text(sub, style: const TextStyle(color: Pal.muted, fontSize: 12)),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      color: done || on ? Pal.text : Pal.muted,
+                    ),
+                  ),
+                  Text(
+                    sub,
+                    style: const TextStyle(color: Pal.muted, fontSize: 12),
+                  ),
                 ],
               ),
             ),
@@ -480,11 +559,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Row(
       children: [
-        step(1, 'เชื่อมต่อ Server', _erpStep == 2 ? 'เชื่อมต่อสำเร็จ' : 'กรอกข้อมูลเพื่อเชื่อมต่อ SQL Server', done: _erpStep == 2, on: _erpStep == 1),
-        Expanded(
-          child: Container(height: 2, margin: const EdgeInsets.symmetric(horizontal: 8), color: _erpStep == 2 ? Pal.primary : Pal.line),
+        step(
+          1,
+          'เชื่อมต่อ Server',
+          _erpStep == 2
+              ? 'เชื่อมต่อสำเร็จ'
+              : 'กรอกข้อมูลเพื่อเชื่อมต่อ SQL Server',
+          done: _erpStep == 2,
+          on: _erpStep == 1,
         ),
-        step(2, 'เลือกฐานข้อมูล', 'เลือกฐานข้อมูล SAP Business One', done: false, on: _erpStep == 2),
+        Expanded(
+          child: Container(
+            height: 2,
+            margin: const EdgeInsets.symmetric(horizontal: 8),
+            color: _erpStep == 2 ? Pal.primary : Pal.line,
+          ),
+        ),
+        step(
+          2,
+          'เลือกฐานข้อมูล',
+          'เลือกฐานข้อมูล SAP Business One',
+          done: false,
+          on: _erpStep == 2,
+        ),
       ],
     );
   }
@@ -501,7 +598,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 width: 40,
                 height: 40,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: Pal.primarySoft, borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(
+                  color: Pal.primarySoft,
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 child: const Icon(Icons.dns_outlined, color: Pal.primary),
               ),
               const SizedBox(width: 12),
@@ -509,9 +609,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('เชื่อมต่อ SAP Server', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                    Text(
+                      'เชื่อมต่อ SAP Server',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     SizedBox(height: 2),
-                    Text('กรอกข้อมูลของ Microsoft SQL Server ที่ติดตั้ง SAP Business One', style: TextStyle(color: Pal.muted, fontSize: 13)),
+                    Text(
+                      'กรอกข้อมูลของ Microsoft SQL Server ที่ติดตั้ง SAP Business One',
+                      style: TextStyle(color: Pal.muted, fontSize: 13),
+                    ),
                   ],
                 ),
               ),
@@ -526,7 +635,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text('IP Address หรือ Hostname ของ SQL Server', style: TextStyle(color: Pal.muted, fontSize: 12)),
+          const Text(
+            'IP Address หรือ Hostname ของ SQL Server',
+            style: TextStyle(color: Pal.muted, fontSize: 12),
+          ),
           const SizedBox(height: 14),
           _box(
             'Port *',
@@ -537,7 +649,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 4),
-          const Text('พอร์ตสำหรับเชื่อมต่อ (ปกติ 14333)', style: TextStyle(color: Pal.muted, fontSize: 12)),
+          const Text(
+            'พอร์ตสำหรับเชื่อมต่อ (ปกติ 14333)',
+            style: TextStyle(color: Pal.muted, fontSize: 12),
+          ),
           const SizedBox(height: 14),
           _box('ชื่อผู้ใช้ *', TextField(controller: _username)),
           const SizedBox(height: 14),
@@ -549,7 +664,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               decoration: InputDecoration(
                 suffixIcon: IconButton(
                   onPressed: () => setState(() => _showPass = !_showPass),
-                  icon: Icon(_showPass ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                  icon: Icon(
+                    _showPass
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
                 ),
               ),
             ),
@@ -560,7 +679,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ElevatedButton.icon(
               onPressed: _testing ? null : _testErp,
               icon: const Icon(Icons.dns_outlined, size: 18),
-              label: Text(_testing ? 'กำลังทดสอบ...' : 'ทดสอบการเชื่อมต่อ Server'),
+              label: Text(
+                _testing ? 'กำลังทดสอบ...' : 'ทดสอบการเชื่อมต่อ Server',
+              ),
             ),
           ),
         ],
@@ -572,7 +693,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final q = _dbQuery.trim().toLowerCase();
     return [
       for (final d in _sapDbs)
-        if (q.isEmpty || d.name.toLowerCase().contains(q) || d.detail.toLowerCase().contains(q)) d,
+        if (q.isEmpty ||
+            d.name.toLowerCase().contains(q) ||
+            d.detail.toLowerCase().contains(q))
+          d,
     ];
   }
 
@@ -583,7 +707,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       children: [
         Container(
           padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-          decoration: BoxDecoration(color: Pal.okBg, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(
+            color: Pal.okBg,
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Row(
             children: [
               const Icon(Icons.check_circle_rounded, color: Pal.ok),
@@ -592,7 +719,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('เชื่อมต่อ Server สำเร็จ', style: TextStyle(fontWeight: FontWeight.w800, color: Pal.ok)),
+                    const Text(
+                      'เชื่อมต่อ Server สำเร็จ',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: Pal.ok,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -616,17 +749,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     width: 40,
                     height: 40,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: Pal.primarySoft, borderRadius: BorderRadius.circular(10)),
-                    child: const Icon(Icons.storage_outlined, color: Pal.primary),
+                    decoration: BoxDecoration(
+                      color: Pal.primarySoft,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.storage_outlined,
+                      color: Pal.primary,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   const Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('เลือกฐานข้อมูล SAP', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                        Text(
+                          'เลือกฐานข้อมูล SAP',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                         SizedBox(height: 2),
-                        Text('เลือกฐานข้อมูลบริษัทที่ต้องการใช้งานในระบบ', style: TextStyle(color: Pal.muted, fontSize: 13)),
+                        Text(
+                          'เลือกฐานข้อมูลบริษัทที่ต้องการใช้งานในระบบ',
+                          style: TextStyle(color: Pal.muted, fontSize: 13),
+                        ),
                       ],
                     ),
                   ),
@@ -648,7 +796,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               if (_visibleDbs.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 20),
-                  child: Text('ยังไม่พบรายชื่อฐานข้อมูลจากเซิร์ฟเวอร์', style: TextStyle(color: Pal.muted)),
+                  child: Text(
+                    'ยังไม่พบรายชื่อฐานข้อมูลจากเซิร์ฟเวอร์',
+                    style: TextStyle(color: Pal.muted),
+                  ),
                 )
               else
                 ConstrainedBox(
@@ -658,27 +809,54 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     children: [
                       for (final d in _visibleDbs)
                         Material(
-                          color: selected == d.name ? Pal.primarySoft : Colors.white,
+                          color: selected == d.name
+                              ? Pal.primarySoft
+                              : Colors.white,
                           child: InkWell(
-                            onTap: () => setState(() => _database.text = d.name),
+                            onTap: () =>
+                                setState(() => _database.text = d.name),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 12,
+                              ),
                               decoration: BoxDecoration(
-                                border: Border(bottom: BorderSide(color: Pal.line.withValues(alpha: 0.8))),
+                                border: Border(
+                                  bottom: BorderSide(
+                                    color: Pal.line.withValues(alpha: 0.8),
+                                  ),
+                                ),
                               ),
                               child: Row(
                                 children: [
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Text(d.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                                        Text(
+                                          d.name,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
                                         if (d.detail.isNotEmpty)
-                                          Text(d.detail, style: const TextStyle(color: Pal.muted, fontSize: 12)),
+                                          Text(
+                                            d.detail,
+                                            style: const TextStyle(
+                                              color: Pal.muted,
+                                              fontSize: 12,
+                                            ),
+                                          ),
                                       ],
                                     ),
                                   ),
-                                  if (selected == d.name) const Icon(Icons.check_rounded, color: Pal.primary, size: 20),
+                                  if (selected == d.name)
+                                    const Icon(
+                                      Icons.check_rounded,
+                                      color: Pal.primary,
+                                      size: 20,
+                                    ),
                                 ],
                               ),
                             ),
@@ -709,10 +887,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: const Text('ยกเลิกการเชื่อมต่อ'),
         content: const Text('การเชื่อมต่อ SAP นี้จะถูกลบออกจากระบบ'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('ไม่')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('ไม่'),
+          ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Pal.err, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Pal.err,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('ยกเลิกการเชื่อมต่อ'),
           ),
         ],
@@ -739,7 +923,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e is ApiException ? e.message : e.toString()), backgroundColor: Pal.err),
+        SnackBar(
+          content: Text(e is ApiException ? e.message : e.toString()),
+          backgroundColor: Pal.err,
+        ),
       );
       setState(() => _saving = false);
     }
@@ -765,15 +952,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Text('คุณต้องการเชื่อมต่อฐานข้อมูลนี้?'),
               const SizedBox(height: 16),
               _confirmRow('Server / Host', _host.text.trim()),
-              _confirmRow('Port', _port.text.trim().isEmpty ? '14333' : _port.text.trim()),
+              _confirmRow(
+                'Port',
+                _port.text.trim().isEmpty ? '14333' : _port.text.trim(),
+              ),
               _confirmRow('ชื่อผู้ใช้', _username.text.trim()),
               _confirmRow('ฐานข้อมูล', _database.text.trim()),
             ],
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('ยกเลิก')),
-          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('ยืนยันการเชื่อมต่อ')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('ยกเลิก'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('ยืนยันการเชื่อมต่อ'),
+          ),
         ],
       ),
     );
@@ -781,7 +977,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final saved = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => _ConnectingDialog(database: _database.text.trim(), onSave: () => _save(quiet: true)),
+      builder: (ctx) => _ConnectingDialog(
+        database: _database.text.trim(),
+        onSave: () => _save(quiet: true),
+      ),
     );
     if (saved == true && mounted) setState(() => _erpStep = 3);
   }
@@ -791,8 +990,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          SizedBox(width: 120, child: Text(k, style: const TextStyle(color: Pal.muted, fontSize: 13))),
-          Expanded(child: Text(v.isEmpty ? '-' : v, style: const TextStyle(fontWeight: FontWeight.w700))),
+          SizedBox(
+            width: 120,
+            child: Text(
+              k,
+              style: const TextStyle(color: Pal.muted, fontSize: 13),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              v.isEmpty ? '-' : v,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
         ],
       ),
     );
@@ -812,7 +1022,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             Icon(icon, size: 18, color: Pal.muted),
             const SizedBox(width: 10),
-            SizedBox(width: 160, child: Text(k, style: const TextStyle(color: Pal.muted, fontSize: 13))),
+            SizedBox(
+              width: 160,
+              child: Text(
+                k,
+                style: const TextStyle(color: Pal.muted, fontSize: 13),
+              ),
+            ),
             Expanded(child: v),
           ],
         ),
@@ -829,9 +1045,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('การเชื่อมต่อ SAP', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+                  Text(
+                    'การเชื่อมต่อ SAP',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+                  ),
                   SizedBox(height: 4),
-                  Text('จัดการการเชื่อมต่อ SAP Business One เพื่อใช้งานข้อมูลในระบบ', style: TextStyle(color: Pal.muted, fontSize: 14)),
+                  Text(
+                    'จัดการการเชื่อมต่อ SAP Business One เพื่อใช้งานข้อมูลในระบบ',
+                    style: TextStyle(color: Pal.muted, fontSize: 14),
+                  ),
                 ],
               ),
             ),
@@ -852,10 +1074,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
             builder: (context, c) {
               final info = Column(
                 children: [
-                  kv(Icons.dns_outlined, 'Server / Host', Text(host.isEmpty ? '-' : host, style: const TextStyle(fontWeight: FontWeight.w700))),
-                  kv(Icons.settings_ethernet_rounded, 'Port', Text(port, style: const TextStyle(fontWeight: FontWeight.w700))),
-                  kv(Icons.storage_outlined, 'ฐานข้อมูล (Database)', Text(db.isEmpty ? '-' : db, style: const TextStyle(fontWeight: FontWeight.w700))),
-                  kv(Icons.schedule_rounded, 'เชื่อมต่อเมื่อ', Text(when, style: const TextStyle(fontWeight: FontWeight.w700))),
+                  kv(
+                    Icons.dns_outlined,
+                    'Server / Host',
+                    Text(
+                      host.isEmpty ? '-' : host,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  kv(
+                    Icons.settings_ethernet_rounded,
+                    'Port',
+                    Text(
+                      port,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  kv(
+                    Icons.storage_outlined,
+                    'ฐานข้อมูล (Database)',
+                    Text(
+                      db.isEmpty ? '-' : db,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  kv(
+                    Icons.schedule_rounded,
+                    'เชื่อมต่อเมื่อ',
+                    Text(
+                      when,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
                   kv(
                     Icons.graphic_eq_rounded,
                     'สถานะ',
@@ -866,10 +1116,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           children: [
                             Icon(Icons.circle, size: 8, color: Pal.ok),
                             SizedBox(width: 6),
-                            Text('เชื่อมต่อสำเร็จ', style: TextStyle(fontWeight: FontWeight.w700, color: Pal.ok)),
+                            Text(
+                              'เชื่อมต่อสำเร็จ',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: Pal.ok,
+                              ),
+                            ),
                           ],
                         ),
-                        Text('ตรวจสอบล่าสุด $when', style: const TextStyle(color: Pal.muted, fontSize: 12)),
+                        Text(
+                          'ตรวจสอบล่าสุด $when',
+                          style: const TextStyle(
+                            color: Pal.muted,
+                            fontSize: 12,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -902,7 +1164,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ],
               );
               if (c.maxWidth < 800) {
-                return Column(children: [info, const SizedBox(height: 16), actions]);
+                return Column(
+                  children: [info, const SizedBox(height: 16), actions],
+                );
               }
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -930,7 +1194,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _header('สิทธิ์การใช้งาน', 'จัดการผู้ใช้งานและสิทธิ์การเข้าถึงในระบบ', Icons.manage_accounts_outlined),
+          _header(
+            'สิทธิ์การใช้งาน',
+            'จัดการผู้ใช้งานและสิทธิ์การเข้าถึงในระบบ',
+            Icons.manage_accounts_outlined,
+          ),
           const SizedBox(height: 18),
           Align(
             alignment: Alignment.centerRight,
@@ -942,68 +1210,95 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 16),
           FillTable(
-              minWidth: 920,
-              child: DataTable(
-                headingRowColor: tableHeadBg,
-                headingTextStyle: tableHead,
-                columns: const [
-                  DataColumn(label: Text('ผู้ใช้งาน')),
-                  DataColumn(label: Text('อีเมล')),
-                  DataColumn(label: Text('กลุ่มสิทธิ์')),
-                  DataColumn(label: Text('สถานะ')),
-                  DataColumn(label: SizedBox.shrink(), numeric: true),
-                ],
-                rows: [
-                  for (final u in rows)
-                    DataRow(
-                      cells: [
-                        DataCell(Text(u.name, style: const TextStyle(fontWeight: FontWeight.w600))),
-                        DataCell(Text(u.email)),
-                        DataCell(Text(u.role)),
-                        DataCell(u.active ? pill('ใช้งาน', const Color(0xFF15803D), Pal.okBg) : pill('ปิดใช้งาน', Pal.muted, const Color(0xFFF3F4F6))),
-                        DataCell(
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  tooltip: 'แก้ไข',
-                                  visualDensity: VisualDensity.compact,
-                                  onPressed: () => _openUserForm(u),
-                                  icon: const Icon(Icons.edit_outlined, size: 18, color: Pal.primary),
+            minWidth: 920,
+            child: DataTable(
+              headingRowColor: tableHeadBg,
+              headingTextStyle: tableHead,
+              columns: const [
+                DataColumn(label: Text('ผู้ใช้งาน')),
+                DataColumn(label: Text('อีเมล')),
+                DataColumn(label: Text('กลุ่มสิทธิ์')),
+                DataColumn(label: Text('สถานะ')),
+                DataColumn(label: SizedBox.shrink(), numeric: true),
+              ],
+              rows: [
+                for (final u in rows)
+                  DataRow(
+                    cells: [
+                      DataCell(
+                        Text(
+                          u.name,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      DataCell(Text(u.email)),
+                      DataCell(Text(u.role)),
+                      DataCell(
+                        u.active
+                            ? pill('ใช้งาน', const Color(0xFF15803D), Pal.okBg)
+                            : pill(
+                                'ปิดใช้งาน',
+                                Pal.muted,
+                                const Color(0xFFF3F4F6),
+                              ),
+                      ),
+                      DataCell(
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                tooltip: 'แก้ไข',
+                                visualDensity: VisualDensity.compact,
+                                onPressed: () => _openUserForm(u),
+                                icon: const Icon(
+                                  Icons.edit_outlined,
+                                  size: 18,
+                                  color: Pal.primary,
                                 ),
-                                IconButton(
-                                  tooltip: 'ลบ',
-                                  visualDensity: VisualDensity.compact,
-                                  onPressed: () => _confirmDeleteUser(u),
-                                  icon: const Icon(Icons.delete_outline, size: 18, color: Pal.err),
+                              ),
+                              IconButton(
+                                tooltip: 'ลบ',
+                                visualDensity: VisualDensity.compact,
+                                onPressed: () => _confirmDeleteUser(u),
+                                icon: const Icon(
+                                  Icons.delete_outline,
+                                  size: 18,
+                                  color: Pal.err,
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
-            if (rows.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: Text('ไม่พบผู้ใช้งาน')),
-              ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Text(
-                  _users.isEmpty ? 'แสดง 0 รายการ' : 'แสดง ${start + 1} - ${start + rows.length} จาก ${_users.length} รายการ',
-                  style: const TextStyle(color: Pal.muted, fontSize: 13),
-                ),
-                const Spacer(),
-                Pages(page: _userPage, total: pages, onTap: (p) => setState(() => _userPage = p)),
+                      ),
+                    ],
+                  ),
               ],
             ),
+          ),
+          if (rows.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(child: Text('ไม่พบผู้ใช้งาน')),
+            ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Text(
+                _users.isEmpty
+                    ? 'แสดง 0 รายการ'
+                    : 'แสดง ${start + 1} - ${start + rows.length} จาก ${_users.length} รายการ',
+                style: const TextStyle(color: Pal.muted, fontSize: 13),
+              ),
+              const Spacer(),
+              Pages(
+                page: _userPage,
+                total: pages,
+                onTap: (p) => setState(() => _userPage = p),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -1013,13 +1308,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 12, color: Pal.muted, fontWeight: FontWeight.w500)),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12,
+            color: Pal.muted,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
         const SizedBox(height: 6),
         child,
       ],
     );
   }
-
 }
 
 class _ConnectingDialog extends StatefulWidget {
@@ -1074,12 +1375,23 @@ class _ConnectingDialogState extends State<_ConnectingDialog> {
             if (done)
               const Icon(Icons.check_circle_rounded, color: Pal.ok, size: 20)
             else if (on)
-              const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
             else
-              const Icon(Icons.radio_button_unchecked, color: Pal.faint, size: 20),
+              const Icon(
+                Icons.radio_button_unchecked,
+                color: Pal.faint,
+                size: 20,
+              ),
             const SizedBox(width: 10),
             Expanded(child: Text(label)),
-            Text(done ? 'สำเร็จ' : (on ? 'กำลังทำ...' : ''), style: TextStyle(color: done ? Pal.ok : Pal.muted, fontSize: 13)),
+            Text(
+              done ? 'สำเร็จ' : (on ? 'กำลังทำ...' : ''),
+              style: TextStyle(color: done ? Pal.ok : Pal.muted, fontSize: 13),
+            ),
           ],
         ),
       );
@@ -1094,14 +1406,21 @@ class _ConnectingDialogState extends State<_ConnectingDialog> {
             const SizedBox(height: 8),
             const CircularProgressIndicator(),
             const SizedBox(height: 16),
-            const Text('กำลังเชื่อมต่อ...', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const Text(
+              'กำลังเชื่อมต่อ...',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 4),
             const Text('กรุณารอสักครู่', style: TextStyle(color: Pal.muted)),
             const SizedBox(height: 20),
             row(0, 'ตรวจสอบการเชื่อมต่อ Server'),
             row(1, 'ตรวจสอบฐานข้อมูล ${widget.database}'),
             row(2, 'บันทึกการตั้งค่า'),
-            if (_error != null) Text(_error!, style: const TextStyle(color: Pal.err, fontSize: 13)),
+            if (_error != null)
+              Text(
+                _error!,
+                style: const TextStyle(color: Pal.err, fontSize: 13),
+              ),
           ],
         ),
       ),
@@ -1123,7 +1442,9 @@ class _UserFormDialogState extends State<_UserFormDialog> {
   late final _name = TextEditingController(text: widget.user?.name ?? '');
   late final _email = TextEditingController(text: widget.user?.email ?? '');
   late final _password = TextEditingController();
-  late String _role = widget.roles.contains(widget.user?.role) ? widget.user!.role : (widget.roles.isEmpty ? 'User' : widget.roles.first);
+  late String _role = widget.roles.contains(widget.user?.role)
+      ? widget.user!.role
+      : (widget.roles.isEmpty ? 'User' : widget.roles.first);
   late bool _active = widget.user?.active ?? true;
   bool _saving = false;
   String? _error;
@@ -1184,36 +1505,65 @@ class _UserFormDialogState extends State<_UserFormDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: _name, decoration: const InputDecoration(labelText: 'ชื่อ')),
-            const SizedBox(height: 12),
-            TextField(controller: _email, decoration: const InputDecoration(labelText: 'อีเมล')),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              key: ValueKey(_role),
-              initialValue: _role,
-              items: [for (final r in widget.roles) DropdownMenuItem(value: r, child: Text(r))],
-              onChanged: (v) => setState(() => _role = v ?? _role),
-              decoration: const InputDecoration(labelText: 'กลุ่มสิทธิ์'),
+            TextField(
+              controller: _name,
+              decoration: const InputDecoration(labelText: 'ชื่อ'),
             ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _email,
+              decoration: const InputDecoration(labelText: 'อีเมล'),
+            ),
+            const SizedBox(height: 12),
+            
+DropdownButtonFormField<String>(
+  key: ValueKey(_role),
+  initialValue: _role.trim().toLowerCase() == 'admin'
+      ? 'Admin'
+      : _role.trim().toLowerCase() == 'user'
+          ? 'User'
+          : null,
+  items: [
+    for (final r in widget.roles)
+      DropdownMenuItem(value: r, child: Text(r)),
+  ],
+  onChanged: (v) => setState(() => _role = v ?? _role),
+  decoration: const InputDecoration(labelText: 'กลุ่มสิทธิ์'),
+),
             const SizedBox(height: 12),
             TextField(
               controller: _password,
               obscureText: true,
-              decoration: InputDecoration(labelText: _editing ? 'รหัสผ่านใหม่ (ถ้าเปลี่ยน)' : 'รหัสผ่าน'),
+              decoration: InputDecoration(
+                labelText: _editing ? 'รหัสผ่านใหม่ (ถ้าเปลี่ยน)' : 'รหัสผ่าน',
+              ),
             ),
             Row(
               children: [
                 const Expanded(child: Text('ใช้งาน')),
-                Switch(value: _active, onChanged: (v) => setState(() => _active = v)),
+                Switch(
+                  value: _active,
+                  onChanged: (v) => setState(() => _active = v),
+                ),
               ],
             ),
-            if (_error != null) Text(_error!, style: const TextStyle(color: Pal.err, fontSize: 13)),
+            if (_error != null)
+              Text(
+                _error!,
+                style: const TextStyle(color: Pal.err, fontSize: 13),
+              ),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.pop(context, false), child: const Text('ยกเลิก')),
-        ElevatedButton(onPressed: _saving ? null : _save, child: Text(_saving ? 'กำลังบันทึก...' : 'บันทึก')),
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.pop(context, false),
+          child: const Text('ยกเลิก'),
+        ),
+        ElevatedButton(
+          onPressed: _saving ? null : _save,
+          child: Text(_saving ? 'กำลังบันทึก...' : 'บันทึก'),
+        ),
       ],
     );
   }

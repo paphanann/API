@@ -1,3 +1,4 @@
+import 'package:http/browser_client.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -29,6 +30,21 @@ class Api {
       if (json) 'Content-Type': 'application/json',
       if (token != null && token!.isNotEmpty) 'Authorization': 'Bearer $token',
     };
+  }
+
+  static Future<void> logout() async {
+    if (token == null || token!.isEmpty) return;
+
+    final res = await _send(
+      http.post(_u('/api/auth/logout'), headers: _headers(json: true)),
+    );
+
+    if (res.statusCode != 200 && res.statusCode != 401) {
+      throw ApiException(
+        'ไม่สามารถยกเลิก Session ได้',
+        statusCode: res.statusCode,
+      );
+    }
   }
 
   static Future<http.Response> _send(Future<http.Response> req) async {
@@ -722,14 +738,42 @@ class Api {
     web.window.localStorage.removeItem(oauthReturnKey);
   }
 
-  static void connectPlatform(Channel channel) {
-    final origin = web.window.location.origin;
-    final back = '$origin/connections';
-    web.window.localStorage.setItem(oauthReturnKey, channel.apiSlug);
-    web.window.location.href =
-        Uri.parse('$apiUrl/api/connections/${channel.apiSlug}/connect')
-            .replace(queryParameters: {'returnUrl': back, 'redirect': back})
-            .toString();
+  static Future<void> connectPlatform(Channel channel) async {
+    final client = BrowserClient()..withCredentials = true;
+
+    try {
+      final res = await _send(
+        client.post(
+          _u('/api/connections/${channel.apiSlug}/oauth-start'),
+          headers: _headers(json: true),
+        ),
+      );
+
+      if (res.statusCode != 200) {
+        throw ApiException(
+          'ไม่สามารถเริ่มเชื่อมต่อร้านค้าได้',
+          statusCode: res.statusCode,
+        );
+      }
+
+      final data = await _json(res);
+
+      if (data is! Map) {
+        throw ApiException('ข้อมูลการเชื่อมต่อไม่ถูกต้อง');
+      }
+
+      final authorizationUrl = data['authorizationUrl']?.toString() ?? '';
+
+      if (authorizationUrl.isEmpty) {
+        throw ApiException('ไม่พบ URL สำหรับเชื่อมต่อร้านค้า');
+      }
+
+      web.window.localStorage.setItem(oauthReturnKey, channel.apiSlug);
+
+      web.window.location.href = authorizationUrl;
+    } finally {
+      client.close();
+    }
   }
 
   static Future<String> removeShop(Channel channel, {String? shopId}) async {

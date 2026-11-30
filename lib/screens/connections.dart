@@ -86,15 +86,27 @@ class _ConnectScreenState extends State<ConnectScreen> {
     }
   }
 
-  Future<void> _addShop() async {
-    final channel = await showDialog<Channel>(
-      context: context,
-      useRootNavigator: true,
-      builder: (ctx) => const _AddShopDialog(),
+ Future<void> _addShop() async {
+  final channel = await showDialog<Channel>(
+    context: context,
+    useRootNavigator: true,
+    builder: (ctx) => const _AddShopDialog(),
+  );
+
+  if (channel == null || !mounted) return;
+
+  try {
+    await Api.connectPlatform(channel);
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('เชื่อมต่อร้านค้าไม่สำเร็จ: $e'),
+      ),
     );
-    if (channel == null) return;
-    Api.connectPlatform(channel);
   }
+}
 
   @override
   void dispose() {
