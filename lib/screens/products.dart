@@ -87,13 +87,21 @@ class _ProductsScreenState extends State<ProductsScreen> {
     return last;
   }
 
-  String? get _platformQuery => _ch.length == 1 ? Channel.values.byName(_ch.first).apiPlatform : null;
+  String? get _platformQuery =>
+      _ch.length == 1 ? Channel.values.byName(_ch.first).apiPlatform : null;
 
   bool _statusMatch(Product p) {
     if (_st.isEmpty) return true;
-    if (_st.contains('active') && p.status != ProductStatus.inactive && p.stockTotal > 0) return true;
-    if (_st.contains('inactive') && p.status == ProductStatus.inactive) return true;
-    if (_st.contains('oos') && p.stockTotal <= 0 && p.status != ProductStatus.inactive) return true;
+    if (_st.contains('active') &&
+        p.status != ProductStatus.inactive &&
+        p.stockTotal > 0)
+      return true;
+    if (_st.contains('inactive') && p.status == ProductStatus.inactive)
+      return true;
+    if (_st.contains('oos') &&
+        p.stockTotal <= 0 &&
+        p.status != ProductStatus.inactive)
+      return true;
     return false;
   }
 
@@ -117,15 +125,22 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final q = _q.toLowerCase();
     return ProductStore.instance.products.where((p) {
       if (_ch.isNotEmpty && !_ch.contains(p.channel.name)) return false;
-      if (_shops.isNotEmpty && !_shops.contains('${p.channel.name}|${p.shopId}')) return false;
+      if (_shops.isNotEmpty &&
+          !_shops.contains('${p.channel.name}|${p.shopId}'))
+        return false;
       if (!_statusMatch(p)) return false;
       if (_map.isNotEmpty && !_map.contains(p.mappingStatus.name)) return false;
       if (q.isEmpty) return true;
-      if (p.sku.toLowerCase().contains(q) || p.name.toLowerCase().contains(q) || p.displayId.toLowerCase().contains(q)) {
+      if (p.sku.toLowerCase().contains(q) ||
+          p.name.toLowerCase().contains(q) ||
+          p.displayId.toLowerCase().contains(q)) {
         return true;
       }
       return p.variants.any(
-        (v) => v.sku.toLowerCase().contains(q) || v.modelId.toLowerCase().contains(q) || v.option.toLowerCase().contains(q),
+        (v) =>
+            v.sku.toLowerCase().contains(q) ||
+            v.modelId.toLowerCase().contains(q) ||
+            v.option.toLowerCase().contains(q),
       );
     }).toList();
   }
@@ -133,7 +148,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([ProductStore.instance, ShopStore.instance, MarketplaceSyncStore.instance]),
+      listenable: Listenable.merge([
+        ProductStore.instance,
+        ShopStore.instance,
+        MarketplaceSyncStore.instance,
+      ]),
       builder: (context, _) {
         final store = ProductStore.instance;
         final syncStore = MarketplaceSyncStore.instance;
@@ -151,7 +170,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('สินค้า', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+              const Text(
+                'สินค้า',
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+              ),
               const SizedBox(height: 4),
               const Text(
                 'รายการสินค้าจาก Shopee, Lazada และ TikTok',
@@ -165,186 +187,244 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        _lastSyncAt() == null ? 'Sync ล่าสุด : -' : 'Sync ล่าสุด : ${dtFmt.format(_lastSyncAt()!)}',
-                        style: const TextStyle(color: Pal.muted, fontSize: 13),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          _lastSyncAt() == null
+                              ? 'Sync ล่าสุด : -'
+                              : 'Sync ล่าสุด : ${dtFmt.format(_lastSyncAt()!)}',
+                          style: const TextStyle(
+                            color: Pal.muted,
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      crossAxisAlignment: WrapCrossAlignment.end,
-                      children: [
-                        MultiDrop(
-                          label: 'แพลตฟอร์ม',
-                          selected: _ch,
-                          width: 168,
-                          onChanged: _setPlatforms,
-                          options: [
-                            const CheckOption('all', 'ทั้งหมด'),
-                            for (final c in Channel.values) CheckOption(c.name, c.label),
-                          ],
-                        ),
-                        MultiDrop(
-                          label: 'ร้านค้า',
-                          selected: _shops,
-                          width: 200,
-                          onChanged: (v) => setState(() {
-                            _shops = v;
-                            _page = 1;
-                          }),
-                          options: [
-                            const CheckOption('all', 'ทุกร้าน'),
-                            for (final s in ShopStore.instance.realShops)
-                              if (s.connected && s.apiShopId.isNotEmpty && (_ch.isEmpty || _ch.contains(s.channel.name)))
-                                CheckOption('${s.channel.name}|${s.apiShopId}', s.displayName),
-                          ],
-                        ),
-                        MultiDrop(
-                          label: 'สถานะสินค้า',
-                          selected: _st,
-                          width: 168,
-                          onChanged: (v) => setState(() {
-                            _st = v;
-                            _page = 1;
-                          }),
-                          options: const [
-                            CheckOption('all', 'ทั้งหมด'),
-                            CheckOption('active', 'พร้อมขาย'),
-                            CheckOption('inactive', 'ปิดการขาย'),
-                            CheckOption('oos', 'สินค้าหมด'),
-                          ],
-                        ),
-                        MultiDrop(
-                          label: 'สถานะ Mapping',
-                          selected: _map,
-                          width: 188,
-                          onChanged: (v) => setState(() {
-                            _map = v;
-                            _page = 1;
-                          }),
-                          options: const [
-                            CheckOption('all', 'ทั้งหมด'),
-                            CheckOption('mapped', 'จับคู่แล้ว'),
-                            CheckOption('partial', 'จับคู่บางส่วน'),
-                            CheckOption('unmapped', 'ยังไม่จับคู่'),
-                            CheckOption('noSku', 'ไม่มี SKU'),
-                          ],
-                        ),
-                        SizedBox(
-                          width: 240,
-                          child: TextField(
-                            controller: _search,
-                            onChanged: _onQuery,
-                            onSubmitted: (_) => _searchTap(),
-                            style: const TextStyle(fontSize: 13),
-                            decoration: const InputDecoration(
-                              hintText: 'ค้นหา SKU หรือชื่อสินค้า',
-                              hintStyle: TextStyle(fontSize: 12),
-                              prefixIcon: Icon(Icons.search, size: 16),
-                              prefixIconConstraints: BoxConstraints(minWidth: 32, minHeight: 32),
-                              isDense: true,
-                              contentPadding: EdgeInsets.fromLTRB(0, 8, 12, 8),
-                            ),
+                      const SizedBox(height: 4),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        crossAxisAlignment: WrapCrossAlignment.end,
+                        children: [
+                          MultiDrop(
+                            label: 'แพลตฟอร์ม',
+                            selected: _ch,
+                            width: 168,
+                            onChanged: _setPlatforms,
+                            options: [
+                              const CheckOption('all', 'ทั้งหมด'),
+                              for (final c in Channel.values)
+                                CheckOption(c.name, c.label),
+                            ],
                           ),
-                        ),
-                        SizedBox(
-                          height: 36,
-                          child: ElevatedButton.icon(
-                            onPressed: busy ? null : _searchTap,
-                            icon: const Icon(Icons.search, size: 16),
-                            label: const Text('ค้นหา', style: TextStyle(fontSize: 13)),
-                            style: ElevatedButton.styleFrom(
-                              visualDensity: VisualDensity.compact,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              minimumSize: const Size(0, 36),
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                            ),
+                          MultiDrop(
+                            label: 'ร้านค้า',
+                            selected: _shops,
+                            width: 200,
+                            onChanged: (v) => setState(() {
+                              _shops = v;
+                              _page = 1;
+                            }),
+                            options: [
+                              const CheckOption('all', 'ทุกร้าน'),
+                              for (final s in ShopStore.instance.realShops)
+                                if (s.connected &&
+                                    s.apiShopId.isNotEmpty &&
+                                    (_ch.isEmpty ||
+                                        _ch.contains(s.channel.name)))
+                                  CheckOption(
+                                    '${s.channel.name}|${s.apiShopId}',
+                                    s.displayName,
+                                  ),
+                            ],
                           ),
-                        ),
-                        SizedBox(
-                          height: 36,
-                          child: OutlinedButton.icon(
-                            onPressed: busy ? null : _syncNow,
-                            icon: syncStore.syncing
-                                ? const SizedBox(
-                                    width: 16,
-                                    height: 16,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  )
-                                : const Icon(Icons.sync_rounded, size: 16),
-                            label: Text(syncStore.syncing ? 'กำลัง Sync...' : 'Sync Now', style: const TextStyle(fontSize: 13)),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: Pal.text,
-                              backgroundColor: Colors.white,
-                              side: const BorderSide(color: Pal.line),
-                              shape: const StadiumBorder(),
-                              visualDensity: VisualDensity.compact,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              minimumSize: const Size(0, 36),
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                            ),
+                          MultiDrop(
+                            label: 'สถานะสินค้า',
+                            selected: _st,
+                            width: 168,
+                            onChanged: (v) => setState(() {
+                              _st = v;
+                              _page = 1;
+                            }),
+                            options: const [
+                              CheckOption('all', 'ทั้งหมด'),
+                              CheckOption('active', 'พร้อมขาย'),
+                              CheckOption('inactive', 'ปิดการขาย'),
+                              CheckOption('oos', 'สินค้าหมด'),
+                            ],
                           ),
-                        ),
-                      ],
-                    ),
-                    if (store.error != null) ...[
-                      const SizedBox(height: 12),
-                      Text(store.error!, style: const TextStyle(color: Pal.err)),
-                    ],
-                    if (busy) ...[
-                      const SizedBox(height: 16),
-                      const LinearProgressIndicator(minHeight: 3),
-                    ],
-                    const SizedBox(height: 16),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, box) {
-                          return _TableViewport(
-                            width: box.maxWidth,
-                            child: FillTable(
-                              minWidth: 1120,
-                              lazy: rows.isNotEmpty,
-                              viewportWidth: box.maxWidth.isFinite ? box.maxWidth : null,
-                              header: Column(
-                                children: [
-                                  _header(),
-                                  const Divider(height: 1),
-                                ],
+                          MultiDrop(
+                            label: 'สถานะ Mapping',
+                            selected: _map,
+                            width: 188,
+                            onChanged: (v) => setState(() {
+                              _map = v;
+                              _page = 1;
+                            }),
+                            options: const [
+                              CheckOption('all', 'ทั้งหมด'),
+                              CheckOption('mapped', 'จับคู่แล้ว'),
+                              CheckOption('partial', 'จับคู่บางส่วน'),
+                              CheckOption('unmapped', 'ยังไม่จับคู่'),
+                              CheckOption('noSku', 'ไม่มี SKU'),
+                            ],
+                          ),
+                          SizedBox(
+                            width: 240,
+                            child: TextField(
+                              controller: _search,
+                              onChanged: _onQuery,
+                              onSubmitted: (_) => _searchTap(),
+                              style: const TextStyle(fontSize: 13),
+                              decoration: const InputDecoration(
+                                hintText: 'ค้นหา SKU หรือชื่อสินค้า',
+                                hintStyle: TextStyle(fontSize: 12),
+                                prefixIcon: Icon(Icons.search, size: 16),
+                                prefixIconConstraints: BoxConstraints(
+                                  minWidth: 32,
+                                  minHeight: 32,
+                                ),
+                                isDense: true,
+                                contentPadding: EdgeInsets.fromLTRB(
+                                  0,
+                                  8,
+                                  12,
+                                  8,
+                                ),
                               ),
-                              child: rows.isEmpty
-                                  ? Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 24),
-                                      child: Center(child: Text(busy ? '' : 'ไม่พบสินค้า')),
-                                    )
-                                  : ListView.builder(
-                                      primary: false,
-                                      padding: EdgeInsets.zero,
-                                      itemCount: rows.length,
-                                      itemBuilder: (context, i) => _ProductBlock(rows[i], start + i + 1),
-                                    ),
                             ),
-                          );
-                        },
+                          ),
+                          SizedBox(
+                            height: 36,
+                            child: ElevatedButton.icon(
+                              onPressed: busy ? null : _searchTap,
+                              icon: const Icon(Icons.search, size: 16),
+                              label: const Text(
+                                'ค้นหา',
+                                style: TextStyle(fontSize: 13),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                visualDensity: VisualDensity.compact,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                minimumSize: const Size(0, 36),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            height: 36,
+                            child: OutlinedButton.icon(
+                              onPressed: busy ? null : _syncNow,
+                              icon: syncStore.syncing
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(Icons.sync_rounded, size: 16),
+                              label: Text(
+                                syncStore.syncing
+                                    ? 'กำลัง Sync...'
+                                    : 'Sync Now',
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Pal.text,
+                                backgroundColor: Colors.white,
+                                side: const BorderSide(color: Pal.line),
+                                shape: const StadiumBorder(),
+                                visualDensity: VisualDensity.compact,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                minimumSize: const Size(0, 36),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      children: [
+                      if (store.error != null) ...[
+                        const SizedBox(height: 12),
                         Text(
-                          all.isEmpty ? 'แสดง 0 รายการ' : 'แสดง $fromN - $toN จาก ${all.length} รายการ',
-                          style: const TextStyle(color: Pal.muted, fontSize: 13),
+                          store.error!,
+                          style: const TextStyle(color: Pal.err),
                         ),
-                        const Spacer(),
-                        Pages(page: _page, total: pages, onTap: (p) => setState(() => _page = p)),
                       ],
-                    ),
-                  ],
+                      if (busy) ...[
+                        const SizedBox(height: 16),
+                        const LinearProgressIndicator(minHeight: 3),
+                      ],
+                      const SizedBox(height: 16),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, box) {
+                            return _TableViewport(
+                              width: box.maxWidth,
+                              child: FillTable(
+                                minWidth: 1120,
+                                lazy: rows.isNotEmpty,
+                                viewportWidth: box.maxWidth.isFinite
+                                    ? box.maxWidth
+                                    : null,
+                                header: Column(
+                                  children: [
+                                    _header(),
+                                    const Divider(height: 1),
+                                  ],
+                                ),
+                                child: rows.isEmpty
+                                    ? Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 24,
+                                        ),
+                                        child: Center(
+                                          child: Text(
+                                            busy ? '' : 'ไม่พบสินค้า',
+                                          ),
+                                        ),
+                                      )
+                                    : ListView.builder(
+                                        primary: false,
+                                        padding: EdgeInsets.zero,
+                                        itemCount: rows.length,
+                                        itemBuilder: (context, i) =>
+                                            _ProductBlock(
+                                              rows[i],
+                                              start + i + 1,
+                                            ),
+                                      ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Text(
+                            all.isEmpty
+                                ? 'แสดง 0 รายการ'
+                                : 'แสดง $fromN - $toN จาก ${all.length} รายการ',
+                            style: const TextStyle(
+                              color: Pal.muted,
+                              fontSize: 13,
+                            ),
+                          ),
+                          const Spacer(),
+                          Pages(
+                            page: _page,
+                            total: pages,
+                            onTap: (p) => setState(() => _page = p),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
               ),
             ],
           ),
@@ -409,7 +489,10 @@ class _ProdCols extends StatelessWidget {
       children: [
         SizedBox(width: 36, child: seq),
         flex(7, product),
-        flex(2, Padding(padding: const EdgeInsets.only(left: 28), child: platform)),
+        flex(
+          2,
+          Padding(padding: const EdgeInsets.only(left: 28), child: platform),
+        ),
         flex(2, shop),
         flex(2, price),
         flex(1, stock),
@@ -430,16 +513,20 @@ Widget _parentMapPill(Product p) {
     case MappingStatus.unmapped:
       return pill(p.mappingLabel, const Color(0xFFB91C1C), Pal.errBg);
     case MappingStatus.noSku:
-      return pill(p.mappingLabel, const Color(0xFFBE185D), const Color(0xFFFCE7F3));
+      return pill(
+        p.mappingLabel,
+        const Color(0xFFBE185D),
+        const Color(0xFFFCE7F3),
+      );
   }
 }
 
 Widget _varMapPill(ProductVariant v) {
-  if (!v.hasSellerSku) {
-    return pill('ไม่มี SKU', const Color(0xFFBE185D), const Color(0xFFFCE7F3));
-  }
   if (v.mapped) {
     return pill('จับคู่แล้ว', const Color(0xFF15803D), Pal.okBg);
+  }
+  if (!v.hasSellerSku) {
+    return pill('ไม่มี SKU', const Color(0xFFBE185D), const Color(0xFFFCE7F3));
   }
   return pill('ยังไม่จับคู่', const Color(0xFFB91C1C), Pal.errBg);
 }
@@ -482,7 +569,9 @@ class _ProductBlockState extends State<_ProductBlock> {
   Future<void> _copyCode() async {
     await Clipboard.setData(ClipboardData(text: _code));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('คัดลอกรหัสแล้ว')));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('คัดลอกรหัสแล้ว')));
   }
 
   @override
@@ -493,74 +582,97 @@ class _ProductBlockState extends State<_ProductBlock> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           child: _ProdCols(
-              seq: Text('${widget.seq}', style: const TextStyle(color: Pal.muted)),
-              product: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _thumb(p.imageUrl.isNotEmpty ? p.imageUrl : (p.hasVariants ? p.variants.first.imageUrl : '')),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: double.infinity,
-                          child: Text(
-                            p.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
+            seq: Text(
+              '${widget.seq}',
+              style: const TextStyle(color: Pal.muted),
+            ),
+            product: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _thumb(
+                  p.imageUrl.isNotEmpty
+                      ? p.imageUrl
+                      : (p.hasVariants ? p.variants.first.imageUrl : ''),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        child: Text(
+                          p.name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      InkWell(
+                        onTap: _copyCode,
+                        child: Text(
+                          'รหัสสินค้า / Item SKU : $_code',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Pal.muted,
                           ),
                         ),
+                      ),
+                      if (p.hasVariants) ...[
                         const SizedBox(height: 4),
                         InkWell(
-                          onTap: _copyCode,
-                          child: Text(
-                            'รหัสสินค้า / Item SKU : $_code',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12, color: Pal.muted),
-                          ),
-                        ),
-                        if (p.hasVariants) ...[
-                          const SizedBox(height: 4),
-                          InkWell(
-                            onTap: () => setState(() => _open = !_open),
-                            borderRadius: BorderRadius.circular(6),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 2),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(_open ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 16, color: Pal.primary),
-                                  const SizedBox(width: 2),
-                                  Text(
-                                    '${p.variantCount} ตัวเลือกสินค้า',
-                                    style: const TextStyle(color: Pal.primary, fontSize: 12, fontWeight: FontWeight.w600),
+                          onTap: () => setState(() => _open = !_open),
+                          borderRadius: BorderRadius.circular(6),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 2),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _open
+                                      ? Icons.expand_less_rounded
+                                      : Icons.expand_more_rounded,
+                                  size: 16,
+                                  color: Pal.primary,
+                                ),
+                                const SizedBox(width: 2),
+                                Text(
+                                  '${p.variantCount} ตัวเลือกสินค้า',
+                                  style: const TextStyle(
+                                    color: Pal.primary,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ],
-                    ),
+                    ],
                   ),
-                ],
-              ),
-              platform: ChannelLabel(channel: p.channel),
-              price: Text(baht.format(p.priceFrom), style: const TextStyle(fontWeight: FontWeight.w600)),
-              shop: Text(
-                ShopStore.instance.nameFor(channel: p.channel, shopId: p.shopId),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              stock: Text('${p.stockTotal}'),
-              status: productPill(p.status, stock: p.stockTotal),
-              mapping: _parentMapPill(p),
-              problem: _problemCell(p.problem),
+                ),
+              ],
             ),
+            platform: ChannelLabel(channel: p.channel),
+            price: Text(
+              baht.format(p.priceFrom),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            shop: Text(
+              ShopStore.instance.nameFor(channel: p.channel, shopId: p.shopId),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            stock: Text('${p.stockTotal}'),
+            status: productPill(p.status, stock: p.stockTotal),
+            mapping: _parentMapPill(p),
+            problem: _problemCell(p.problem),
           ),
+        ),
         if (_open && p.hasVariants)
           Padding(
             padding: const EdgeInsets.fromLTRB(40, 0, 8, 12),
@@ -587,15 +699,41 @@ class _ProductBlockState extends State<_ProductBlock> {
   }
 
   Widget _variantTable(Product p, {required double maxWidth}) {
-    var optionW = _colW(['ตัวเลือก', ...p.variants.map((v) => v.option)], min: 88, max: 220);
+    var optionW = _colW(
+      ['ตัวเลือก', ...p.variants.map((v) => v.option)],
+      min: 88,
+      max: 220,
+    );
     var skuW = _colW(['SKU', ...p.variants.map((v) => v.sellerSku)], min: 88);
-    var modelW = _colW(['Model ID', ...p.variants.map((v) => v.modelId)], min: 120);
-    var priceW = _colW(['ราคา', ...p.variants.map((v) => baht.format(v.price))], min: 96);
-    var stockW = _colW(['Stock', ...p.variants.map((v) => '${v.stock}')], min: 64);
-    var sapW = _colW(['ItemCode', ...p.variants.map((v) => v.sapItemCode)], min: 110);
+    var modelW = _colW([
+      'Model ID',
+      ...p.variants.map((v) => v.modelId),
+    ], min: 120);
+    var priceW = _colW([
+      'ราคา',
+      ...p.variants.map((v) => baht.format(v.price)),
+    ], min: 96);
+    var stockW = _colW([
+      'Stock',
+      ...p.variants.map((v) => '${v.stock}'),
+    ], min: 64);
+    var sapW = _colW([
+      'ItemCode',
+      ...p.variants.map((v) => v.sapItemCode),
+    ], min: 110);
     var mapW = 118.0;
     const gaps = _VarCols.gap * 7;
-    final natural = _VarCols.seqW + optionW + skuW + modelW + priceW + stockW + sapW + mapW + gaps + 24;
+    final natural =
+        _VarCols.seqW +
+        optionW +
+        skuW +
+        modelW +
+        priceW +
+        stockW +
+        sapW +
+        mapW +
+        gaps +
+        24;
     final target = maxWidth > natural ? maxWidth : natural;
     final extra = target - natural;
     if (extra > 0) {
@@ -608,32 +746,10 @@ class _ProductBlockState extends State<_ProductBlock> {
     return SizedBox(
       width: target,
       child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          color: const Color(0xFFF1F5F9),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: _VarCols(
-            optionW: optionW,
-            skuW: skuW,
-            modelW: modelW,
-            priceW: priceW,
-            stockW: stockW,
-            sapW: sapW,
-            mapW: mapW,
-            seq: const Text('#', style: tableHead, maxLines: 1, softWrap: false),
-            option: const Text('ตัวเลือก', style: tableHead, maxLines: 1, softWrap: false),
-            sku: const Text('SKU', style: tableHead, maxLines: 1, softWrap: false),
-            modelId: const Text('Model ID', style: tableHead, maxLines: 1, softWrap: false),
-            price: const Text('ราคา', style: tableHead, maxLines: 1, softWrap: false),
-            stock: const Text('Stock', style: tableHead, maxLines: 1, softWrap: false),
-            sap: const Text('ItemCode', style: tableHead, maxLines: 1, softWrap: false),
-            mapping: const Text('Mapping', style: tableHead, maxLines: 1, softWrap: false),
-          ),
-        ),
-        for (var i = 0; i < p.variants.length; i++) ...[
-          if (i > 0) const Divider(height: 1),
-          Padding(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            color: const Color(0xFFF1F5F9),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: _VarCols(
               optionW: optionW,
@@ -643,28 +759,102 @@ class _ProductBlockState extends State<_ProductBlock> {
               stockW: stockW,
               sapW: sapW,
               mapW: mapW,
-              seq: Text('${i + 1}', style: const TextStyle(color: Pal.muted)),
-              option: Text(
-                p.variants[i].option.isEmpty ? '-' : p.variants[i].option,
+              seq: const Text(
+                '#',
+                style: tableHead,
                 maxLines: 1,
                 softWrap: false,
-                overflow: TextOverflow.ellipsis,
               ),
-              sku: _codeText(p.variants[i].sellerSku),
-              modelId: _codeText(p.variants[i].modelId),
-              price: Text(baht.format(p.variants[i].price), maxLines: 1, softWrap: false),
-              stock: Text('${p.variants[i].stock}', maxLines: 1, softWrap: false),
-              sap: _codeText(p.variants[i].sapItemCode),
-              mapping: _varMapPill(p.variants[i]),
+              option: const Text(
+                'ตัวเลือก',
+                style: tableHead,
+                maxLines: 1,
+                softWrap: false,
+              ),
+              sku: const Text(
+                'SKU',
+                style: tableHead,
+                maxLines: 1,
+                softWrap: false,
+              ),
+              modelId: const Text(
+                'Model ID',
+                style: tableHead,
+                maxLines: 1,
+                softWrap: false,
+              ),
+              price: const Text(
+                'ราคา',
+                style: tableHead,
+                maxLines: 1,
+                softWrap: false,
+              ),
+              stock: const Text(
+                'Stock',
+                style: tableHead,
+                maxLines: 1,
+                softWrap: false,
+              ),
+              sap: const Text(
+                'ItemCode',
+                style: tableHead,
+                maxLines: 1,
+                softWrap: false,
+              ),
+              mapping: const Text(
+                'Mapping',
+                style: tableHead,
+                maxLines: 1,
+                softWrap: false,
+              ),
             ),
           ),
+          for (var i = 0; i < p.variants.length; i++) ...[
+            if (i > 0) const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: _VarCols(
+                optionW: optionW,
+                skuW: skuW,
+                modelW: modelW,
+                priceW: priceW,
+                stockW: stockW,
+                sapW: sapW,
+                mapW: mapW,
+                seq: Text('${i + 1}', style: const TextStyle(color: Pal.muted)),
+                option: Text(
+                  p.variants[i].option.isEmpty ? '-' : p.variants[i].option,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                sku: _codeText(p.variants[i].sellerSku),
+                modelId: _codeText(p.variants[i].modelId),
+                price: Text(
+                  baht.format(p.variants[i].price),
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+                stock: Text(
+                  '${p.variants[i].stock}',
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+                sap: _codeText(p.variants[i].sapItemCode),
+                mapping: _varMapPill(p.variants[i]),
+              ),
+            ),
+          ],
         ],
-      ],
       ),
     );
   }
 
-  double _colW(Iterable<String> values, {required double min, double max = 520}) {
+  double _colW(
+    Iterable<String> values, {
+    required double min,
+    double max = 520,
+  }) {
     var longest = 1;
     for (final value in values) {
       final n = value.trim().isEmpty ? 1 : value.trim().length;
@@ -678,7 +868,12 @@ class _ProductBlockState extends State<_ProductBlock> {
 
   Widget _codeText(String value) {
     final text = value.trim().isEmpty ? '-' : value.trim();
-    return Text(text, maxLines: 1, softWrap: false, style: const TextStyle(fontWeight: FontWeight.w600));
+    return Text(
+      text,
+      maxLines: 1,
+      softWrap: false,
+      style: const TextStyle(fontWeight: FontWeight.w600),
+    );
   }
 
   Widget _thumb(String url) {
@@ -688,13 +883,24 @@ class _ProductBlockState extends State<_ProductBlock> {
         width: 56,
         height: 56,
         child: url.isEmpty || url == '-'
-            ? Container(color: const Color(0xFFEEF2F7), child: const Icon(Icons.image_outlined, size: 20, color: Pal.faint))
+            ? Container(
+                color: const Color(0xFFEEF2F7),
+                child: const Icon(
+                  Icons.image_outlined,
+                  size: 20,
+                  color: Pal.faint,
+                ),
+              )
             : Image.network(
                 url,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(
                   color: const Color(0xFFEEF2F7),
-                  child: const Icon(Icons.image_outlined, size: 20, color: Pal.faint),
+                  child: const Icon(
+                    Icons.image_outlined,
+                    size: 20,
+                    color: Pal.faint,
+                  ),
                 ),
               ),
       ),
@@ -742,8 +948,15 @@ class _VarCols extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget cell(double w, Widget child, {Alignment align = Alignment.centerLeft}) {
-      return SizedBox(width: w, child: Align(alignment: align, child: child));
+    Widget cell(
+      double w,
+      Widget child, {
+      Alignment align = Alignment.centerLeft,
+    }) {
+      return SizedBox(
+        width: w,
+        child: Align(alignment: align, child: child),
+      );
     }
 
     return Row(

@@ -1057,14 +1057,15 @@ Future<void> _openUserForm([StaffUser? user]) async {
                 ],
               ),
             ),
-            SizedBox(
-              height: 40,
-              child: ElevatedButton.icon(
-                onPressed: () => setState(() => _erpStep = 1),
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text('เพิ่มการเชื่อมต่อใหม่'),
+            if (false)
+              SizedBox(
+                height: 40,
+                child: ElevatedButton.icon(
+                  onPressed: () => setState(() => _erpStep = 1),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text('เพิ่มการเชื่อมต่อใหม่'),
+                ),
               ),
-            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -1137,6 +1138,7 @@ Future<void> _openUserForm([StaffUser? user]) async {
                   ),
                 ],
               );
+              const showActions = false;
               final actions = Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -1163,6 +1165,7 @@ Future<void> _openUserForm([StaffUser? user]) async {
                   ),
                 ],
               );
+              if (!showActions) return info;
               if (c.maxWidth < 800) {
                 return Column(
                   children: [info, const SizedBox(height: 16), actions],
@@ -1210,12 +1213,13 @@ Future<void> _openUserForm([StaffUser? user]) async {
           ),
           const SizedBox(height: 16),
           FillTable(
-            minWidth: 920,
+            minWidth: 1050,
             child: DataTable(
               headingRowColor: tableHeadBg,
               headingTextStyle: tableHead,
               columns: const [
-                DataColumn(label: Text('ผู้ใช้งาน')),
+                DataColumn(label: Text('ชื่อผู้ใช้งาน')),
+                DataColumn(label: Text('ชื่อ')),
                 DataColumn(label: Text('อีเมล')),
                 DataColumn(label: Text('กลุ่มสิทธิ์')),
                 DataColumn(label: Text('สถานะ')),
@@ -1225,13 +1229,14 @@ Future<void> _openUserForm([StaffUser? user]) async {
                 for (final u in rows)
                   DataRow(
                     cells: [
+                      DataCell(Text(u.username.isEmpty ? '-' : u.username)),
                       DataCell(
                         Text(
                           u.name,
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
-                      DataCell(Text(u.email)),
+                      DataCell(Text(u.email.isEmpty ? '-' : u.email)),
                       DataCell(Text(u.role)),
                       DataCell(
                         u.active
@@ -1439,12 +1444,13 @@ class _UserFormDialog extends StatefulWidget {
 }
 
 class _UserFormDialogState extends State<_UserFormDialog> {
+  late final _username = TextEditingController(text: widget.user?.username ?? '');
   late final _name = TextEditingController(text: widget.user?.name ?? '');
   late final _email = TextEditingController(text: widget.user?.email ?? '');
   late final _password = TextEditingController();
-  late String _role = widget.roles.contains(widget.user?.role)
-      ? widget.user!.role
-      : (widget.roles.isEmpty ? 'User' : widget.roles.first);
+  late String _role = widget.user?.role.trim().toLowerCase() == 'admin'
+      ? 'Admin'
+      : 'User';
   late bool _active = widget.user?.active ?? true;
   bool _saving = false;
   String? _error;
@@ -1453,6 +1459,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
 
   @override
   void dispose() {
+    _username.dispose();
     _name.dispose();
     _email.dispose();
     _password.dispose();
@@ -1460,10 +1467,11 @@ class _UserFormDialogState extends State<_UserFormDialog> {
   }
 
   Future<void> _save() async {
+    final username = _username.text.trim();
     final name = _name.text.trim();
     final email = _email.text.trim();
-    if (name.isEmpty || email.isEmpty) {
-      setState(() => _error = 'กรอกชื่อและอีเมล');
+    if (username.isEmpty || name.isEmpty) {
+      setState(() => _error = 'กรอกชื่อผู้ใช้งานและชื่อ');
       return;
     }
     if (!_editing && _password.text.isEmpty) {
@@ -1478,6 +1486,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
       await Api.saveUser(
         StaffUser(
           id: widget.user?.id ?? '',
+          username: username,
           name: name,
           email: email,
           role: _role,
@@ -1499,6 +1508,7 @@ class _UserFormDialogState extends State<_UserFormDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       title: Text(_editing ? 'แก้ไขผู้ใช้งาน' : 'เพิ่มผู้ใช้งาน'),
       content: SizedBox(
         width: 420,
@@ -1506,13 +1516,18 @@ class _UserFormDialogState extends State<_UserFormDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
+              controller: _username,
+              decoration: const InputDecoration(labelText: 'ชื่อผู้ใช้งาน (Username)'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
               controller: _name,
               decoration: const InputDecoration(labelText: 'ชื่อ'),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _email,
-              decoration: const InputDecoration(labelText: 'อีเมล'),
+              decoration: const InputDecoration(labelText: 'อีเมล (ไม่บังคับ)'),
             ),
             const SizedBox(height: 12),
             

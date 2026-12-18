@@ -30,7 +30,7 @@ class Session extends ChangeNotifier {
   String role = '';
   String? lastError;
 
-  bool get isUserRole => role.trim().toLowerCase() == 'user';
+bool get isUserRole => role.trim().toLowerCase() != 'admin';
 
   String get homePath => '/';
 
@@ -84,9 +84,9 @@ class Session extends ChangeNotifier {
       role = user.role;
       Api.token = user.token.isEmpty || user.token == '-' ? null : user.token;
       if (role.isEmpty) role = Api.roleFromToken(Api.token);
-      if (role.isEmpty) {
-        role = await Api.lookupRole(identities: [this.email, name, email.trim()]);
-      }
+      role = role.trim().toLowerCase() == 'admin'
+    ? 'admin'
+    : 'user';
       _persist();
       return true;
     } on ApiException catch (e) {
@@ -101,76 +101,51 @@ class Session extends ChangeNotifier {
     }
   }
 
-  Future<void> resolveRole() async {
-    if (!loggedIn) return;
-    try {
-      final users = await Api.getUsers();
-      if (syncFromUsers(users)) return;
-    } catch (_) {}
+Future<void> resolveRole() async {
+  if (!loggedIn) return;
 
-    var next = role.trim();
-    if (next.isEmpty) next = Api.roleFromToken(Api.token);
-    if (next.isEmpty) {
-      next = await Api.lookupRole(identities: [email, name]);
-    }
-    if (next.isEmpty || next == role) return;
+  final tokenRole =
+      Api.roleFromToken(Api.token).trim().toLowerCase();
+
+  final next = tokenRole == 'admin' ? 'admin' : 'user';
+
+  if (next != role) {
     role = next;
     _persist();
     notifyListeners();
   }
+}
 
   /// ชื่อมุมขวาบนให้ตรงกับแถวผู้ใช้ในตาราง ตามอีเมลที่ล็อกอินอยู่
-  bool syncFromUsers(List<StaffUser> users) {
-    if (!loggedIn) return false;
-    final emailKey = email.trim().toLowerCase();
-    final nameKey = name.trim().toLowerCase();
-    StaffUser? match;
-    if (emailKey.isNotEmpty && emailKey != '-') {
-      for (final user in users) {
-        final mail = user.email.trim().toLowerCase();
-        final id = user.id.trim().toLowerCase();
-        if (mail == emailKey || id == emailKey) {
-          match = user;
-          break;
-        }
-      }
-    }
-    if (match == null && nameKey.isNotEmpty && nameKey != '-') {
-      for (final user in users) {
-        if (user.name.trim().toLowerCase() == nameKey) {
-          match = user;
-          break;
-        }
-      }
-    }
-    if (match == null) {
-      final roleKey = role.trim().toLowerCase();
-      final sameRole = [
-        for (final user in users)
-          if (user.role.trim().toLowerCase() == roleKey && roleKey.isNotEmpty) user,
-      ];
-      final nameInList = users.any((user) => user.name.trim().toLowerCase() == nameKey);
-      if (!nameInList && sameRole.length == 1) match = sameRole.first;
-    }
-    if (match == null) return false;
+bool syncFromUsers(List<StaffUser> users) {
+  if (!loggedIn) return false;
 
-    var changed = false;
-    final nextName = match.name.trim();
-    if (nextName.isNotEmpty && nextName != '-' && nextName != name) {
-      name = nextName;
-      changed = true;
-    }
-    final nextRole = match.role.trim();
-    if (nextRole.isNotEmpty && nextRole != '-' && nextRole.toLowerCase() != role.toLowerCase()) {
-      role = nextRole;
-      changed = true;
-    }
-    if (!changed) return false;
-    _persist();
-    notifyListeners();
-    return true;
+  final key = email.trim().toLowerCase();
+
+  if (key.isEmpty || key == '-') return false;
+
+  final matches = users.where((user) {
+    return user.email.trim().toLowerCase() == key ||
+        user.username.trim().toLowerCase() == key;
+  }).toList();
+
+  if (matches.length != 1) return false;
+
+  final match = matches.first;
+  final nextName = match.name.trim();
+
+  if (nextName.isEmpty ||
+      nextName == '-' ||
+      nextName == name) {
+    return false;
   }
 
+  name = nextName;
+
+  _persist();
+  notifyListeners();
+  return true;
+}
  Future<void> logout() async {
   await Api.logout();
 

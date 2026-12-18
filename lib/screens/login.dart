@@ -89,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     const SizedBox(height: 8),
                                     TextFormField(
                                       controller: _email,
-                                      keyboardType: TextInputType.emailAddress,
+                                     keyboardType: TextInputType.text,
                                       decoration: const InputDecoration(prefixIcon: Icon(Icons.mail_outline_rounded)),
                                       validator: (v) => (v == null || v.trim().isEmpty) ? 'กรุณากรอกอีเมล' : null,
                                     ),
@@ -110,25 +110,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                       onFieldSubmitted: (_) => _go(),
                                     ),
                                     const SizedBox(height: 12),
-                                    Wrap(
-                                      alignment: WrapAlignment.spaceBetween,
-                                      crossAxisAlignment: WrapCrossAlignment.center,
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Checkbox(value: _remember, onChanged: (v) => setState(() => _remember = v ?? false)),
-                                            const Text('จดจำฉันไว้'),
-                                          ],
-                                        ),
-                                        TextButton(
-                                          onPressed: () {
-                                            ScaffoldMessenger.of(context).showSnackBar(
-                                              const SnackBar(content: Text('กรุณาติดต่อผู้ดูแลระบบเพื่อรีเซ็ตรหัสผ่าน')),
-                                            );
-                                          },
-                                          child: const Text('ลืมรหัสผ่าน?'),
-                                        ),
+                                        Checkbox(value: _remember, onChanged: (v) => setState(() => _remember = v ?? false)),
+                                        const Text('จดจำฉันไว้'),
                                       ],
                                     ),
                                     if (_err != null) ...[
@@ -218,10 +204,6 @@ class _Left extends StatelessWidget {
               ],
             ),
             const Spacer(),
-            Text(
-              'Profile Verification · Application Status · API Access',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.45), fontSize: 12),
-            ),
           ],
         ),
       ),
